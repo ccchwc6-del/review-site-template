@@ -68,3 +68,11 @@ manifest.json / sw.js / icons/（PWA）
 ```
 
 MIT License。模板抽自计量经济学离线复习站（同作者），已去除全部科目题库与笔记内容。
+
+## 换科目步骤
+
+1. 改 `data/config.js`：科目名、副标题、storageKey（每科唯一，避免进度串科）、每日/模拟题量。
+2. 改 `data/knowledge.js`：按章填知识点（code/title/note/points）。
+3. 改 `data/questions.js`：按格式填题库，kp 填对应知识点 code；多选答案如 `"AC"`，判断填 `"对"`/`"错"`。
+4. 本地 `python3 -m http.server` 打开检查 7 个页面，再部署到 GitHub Pages。
+5. 设计功能（字号调节、44px 触控、安全区）已内置，无需改引擎文件。

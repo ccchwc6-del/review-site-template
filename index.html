@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F5F0E8"><link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="assets/style.css"><title>复习站模板</title></head><body>
+<div class="wrap" id="app"></div>
+<script src="data/config.js"></script><script src="data/knowledge.js"></script>
+<script src="data/questions.js"></script><script src="assets/app.js"></script>
+<script>shell("首页");const s=store.get();
+app.innerHTML=`<h1>${esc(C.subject)} · 离线复习站</h1><p class="sub">${esc(C.subtitle)}</p>
+<div class="grid">
+<a class="card" href="exam.html"><div class="stat">${QS.length}</div>题库刷题</a>
+<a class="card" href="review.html"><div class="stat">${C.dailyCount}</div>今日复习卷</a>
+<a class="card" href="mock.html"><div class="stat">${C.mockMinutes}分钟</div>模拟考</a>
+<a class="card" href="mistakes.html"><div class="stat">${Object.keys(s.wrong).length}</div>错题本</a></div>
+<h2>知识点</h2>`+KN.chapters.map(c=>`<div class="card"><h3>第${c.ch}章 ${esc(c.name)}</h3>`+
+c.kps.map(k=>`<details><summary><b>${esc(k.code)} ${esc(k.title)}</b></summary>
+<p style="white-space:pre-wrap">${esc(k.note||"")}</p><ul>${(k.points||[]).map(p=>"<li>"+esc(p)+"</li>").join("")}</ul></details>`).join("")+"</div>").join("");</script></body></html>

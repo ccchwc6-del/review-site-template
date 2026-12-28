@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F5F0E8"><link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="assets/style.css"><title>复习站模板</title></head><body>
+<div class="wrap" id="app"></div>
+<script src="data/config.js"></script><script src="data/knowledge.js"></script>
+<script src="data/questions.js"></script><script src="assets/app.js"></script>
+<script>shell("错题本");const s=store.get();const list=QS.filter(q=>s.wrong[qid(q)]);
+app.innerHTML="<h1>错题本</h1>"+(list.length?"<div id=q></div>":'<div class="card">暂无错题，先去<a href="exam.html">刷题</a>。</div>');
+if(list.length)quiz(document.getElementById("q"),list);</script></body></html>

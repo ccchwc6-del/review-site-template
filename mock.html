@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F5F0E8"><link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="assets/style.css"><title>复习站模板</title></head><body>
+<div class="wrap" id="app"></div>
+<script src="data/config.js"></script><script src="data/knowledge.js"></script>
+<script src="data/questions.js"></script><script src="assets/app.js"></script>
+<script>shell("模拟考");app.innerHTML=`<h1>模拟考</h1><p class="sub">${C.mockCount} 题 · 限时 ${C.mockMinutes} 分钟（计时显示，超时不强制交卷）</p><p class="stat" id=t></p><div id=q></div>`;
+let left=C.mockMinutes*60;const t=document.getElementById("t");
+setInterval(()=>{left=Math.max(0,left-1);t.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")},1000);
+quiz(document.getElementById("q"),shuffle(QS).slice(0,C.mockCount));</script></body></html>

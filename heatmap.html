@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F5F0E8"><link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="assets/style.css"><title>复习站模板</title></head><body>
+<div class="wrap" id="app"></div>
+<script src="data/config.js"></script><script src="data/knowledge.js"></script>
+<script src="data/questions.js"></script><script src="assets/app.js"></script>
+<script>shell("考点热力图");const s=store.get();
+app.innerHTML="<h1>考点热力图</h1><p class=sub>按知识点统计题量与答对率，颜色越绿掌握越好。</p>"+KN.chapters.map(c=>`<div class="card"><h3>第${c.ch}章 ${esc(c.name)}</h3><div class="heat">`+
+c.kps.map(k=>{const qs=QS.filter(q=>q.kp===k.code);const ok=qs.filter(q=>s.done[qid(q)]?.ok).length;
+const r=qs.length?ok/qs.length:0;const bg=qs.length?`rgba(70,115,83,${0.15+r*0.7})`:"#fff";
+return `<div class="cell" title="${esc(k.code)} ${esc(k.title)}：${ok}/${qs.length}" style="background:${bg}">${esc(k.code)}</div>`}).join("")+"</div></div>").join("");</script></body></html>

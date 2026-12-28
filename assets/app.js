@@ -1,0 +1,54 @@
+// 通用复习站模板引擎：只读 data/ 数据渲染，不含任何科目内容
+const C = window.SITE_CONFIG, QS = window.QUESTIONS || [], KN = window.KNOWLEDGE || {chapters:[]};
+const KEY = C.storageKey;
+const store = {
+  get(){ try{return JSON.parse(localStorage.getItem(KEY))||{done:{},wrong:{}}}catch(e){return{done:{},wrong:{}}} },
+  set(s){ localStorage.setItem(KEY, JSON.stringify(s)) }
+};
+const qid = q => q.ch + "-" + q.id;
+const esc = s => String(s??"").replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+function shell(title){
+  document.title = C.subject + " · " + title;
+  document.body.insertAdjacentHTML("afterbegin",
+   `<header class="topbar"><div class="topbar-in"><span class="brand">${esc(C.subject)} · 复习站</span>
+    <a href="index.html">首页</a><a href="exam.html">刷题</a><a href="review.html">今日复习</a>
+    <a href="mock.html">模拟考</a><a href="mistakes.html">错题本</a><a href="heatmap.html">热力图</a><a href="stats.html">看板</a></div></header>`);
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+function quiz(el, list, opts={}){
+  let i=0, score=0, answered=0; const s=store.get();
+  function render(){
+    if(i>=list.length){ el.innerHTML=`<div class="card"><h2>完成</h2><p>共 ${list.length} 题，答对 ${score} 题。</p><a class="btn" href="mistakes.html">看错题本</a> <a class="btn ghost" href="index.html">回首页</a></div>`; return; }
+    const q=list[i]; let sel=new Set(), judged=false;
+    el.innerHTML=`<div class="card"><p><span class="tag">第${q.ch}章</span><span class="tag">${esc(q.type)}</span><span class="tag">${i+1}/${list.length}</span></p>
+      <p><b>${esc(q.stem)}</b></p><div class="opts"></div>
+      ${q.type==="简答"?'<textarea placeholder="先自己写，再对照参考答案"></textarea>':""}
+      <p><button class="btn" id="submit">提交</button> <button class="btn ghost" id="next" disabled>下一题</button></p>
+      <div class="fb"></div></div>`;
+    const box=el.querySelector(".opts");
+    const options = q.type==="判断" ? {对:"对",错:"错"} : (q.options||{});
+    Object.entries(options).forEach(([k,v])=>{
+      const b=document.createElement("button"); b.className="opt"; b.textContent=k+". "+v;
+      b.onclick=()=>{ if(judged)return;
+        if(q.type==="多选"){ sel.has(k)?sel.delete(k):sel.add(k); b.classList.toggle("sel"); }
+        else { sel=new Set([k]); box.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); } };
+      box.appendChild(b);
+    });
+    el.querySelector("#submit").onclick=()=>{
+      if(judged) return; judged=true; answered++;
+      let ok;
+      if(q.type==="简答"){ ok=null; }
+      else { const mine=[...sel].sort().join(""), ans=String(q.answer).split("").sort().join(""); ok = mine===ans; }
+      box.querySelectorAll(".opt").forEach(b=>{ const k=b.textContent.split(".")[0];
+        if(String(q.answer).includes(k)) b.classList.add("right");
+        else if(sel.has(k)) b.classList.add("wrong"); });
+      if(ok){ score++; delete s.wrong[qid(q)]; } else if(ok===false){ s.wrong[qid(q)]=Date.now(); }
+      s.done[qid(q)]={ok, at:Date.now()}; store.set(s);
+      el.querySelector(".fb").innerHTML=`<div class="analysis">${ok===null?"参考答案："+esc(q.answer):(ok?"✅ 答对了":"❌ 答错了，正确答案："+esc(q.answer))}\n${esc(q.analysis||"")}</div>`;
+      el.querySelector("#next").disabled=false;
+    };
+    el.querySelector("#next").onclick=()=>{ i++; render(); };
+  }
+  render();
+}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);

@@ -11,8 +11,8 @@ const FONT_LEVELS=[0.9,1,1.1,1.25,1.4];
 let fontIdx=(()=>{const v=parseFloat(localStorage.getItem("review_site_font_scale"));const i=FONT_LEVELS.indexOf(v);return i>=0?i:1})();
 function applyFont(){document.documentElement.style.zoom=FONT_LEVELS[fontIdx];localStorage.setItem("review_site_font_scale",FONT_LEVELS[fontIdx]);
   const c=document.querySelector(".fontctl");if(c){c.style.zoom=1/FONT_LEVELS[fontIdx];
-  c.children[0].disabled=fontIdx===0;c.children[2].disabled=fontIdx===FONT_LEVELS.length-1;
-  c.children[1].textContent=Math.round(FONT_LEVELS[fontIdx]*100)+"%";}}
+  c.querySelector(".fc-minus").disabled=fontIdx===0;c.querySelector(".fc-plus").disabled=fontIdx===FONT_LEVELS.length-1;
+  c.querySelector(".fc-reset").textContent=Math.round(FONT_LEVELS[fontIdx]*100)+"%";}}
 applyFont();
 const qid = q => q.ch + "-" + q.id;
 const esc = s => String(s??"").replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
@@ -22,11 +22,18 @@ function shell(title){
    `<header class="topbar"><div class="topbar-in"><span class="brand">${esc(C.subject)} · 复习站</span>
     <a href="index.html">首页</a><a href="exam.html">刷题</a><a href="review.html">今日复习</a>
     <a href="mock.html">模拟考</a><a href="mistakes.html">错题本</a><a href="heatmap.html">热力图</a><a href="stats.html">看板</a></div></header>`);
-  document.body.insertAdjacentHTML("beforeend",`<div class="fontctl" aria-label="字号调节"><button aria-label="减小字号">A-</button><button aria-label="恢复默认字号">100%</button><button aria-label="增大字号">A+</button></div>`);
-  const fc=document.querySelector(".fontctl");
-  fc.children[0].onclick=()=>{if(fontIdx>0){fontIdx--;applyFont()}};
-  fc.children[1].onclick=()=>{fontIdx=1;applyFont()};
-  fc.children[2].onclick=()=>{if(fontIdx<FONT_LEVELS.length-1){fontIdx++;applyFont()}};
+  document.body.insertAdjacentHTML("beforeend",`<div class="fontctl" aria-label="字号调节"><button class="fc-toggle" aria-label="展开字号调整" aria-expanded="false">A<small>+</small></button><button class="fc-ctl fc-minus" aria-label="减小字号">A-</button><button class="fc-ctl fc-reset" aria-label="恢复默认字号">100%</button><button class="fc-ctl fc-plus" aria-label="增大字号">A+</button></div>`);
+  const fc=document.querySelector(".fontctl"), fcToggle=fc.querySelector(".fc-toggle");
+  let fcTimer=null;
+  const fcClose=()=>{fc.classList.remove("fc-open");fcToggle.setAttribute("aria-expanded","false");if(fcTimer){clearTimeout(fcTimer);fcTimer=null}};
+  const fcArm=()=>{if(fcTimer)clearTimeout(fcTimer);fcTimer=setTimeout(fcClose,3000)};
+  fcToggle.onclick=()=>{fc.classList.add("fc-open");fcToggle.setAttribute("aria-expanded","true");fcArm()};
+  fc.querySelector(".fc-minus").onclick=()=>{if(fontIdx>0){fontIdx--;applyFont()}fcArm()};
+  fc.querySelector(".fc-reset").onclick=()=>{fontIdx=1;applyFont();fcArm()};
+  fc.querySelector(".fc-plus").onclick=()=>{if(fontIdx<FONT_LEVELS.length-1){fontIdx++;applyFont()}fcArm()};
+  fc.addEventListener("pointerdown",()=>{if(fc.classList.contains("fc-open"))fcArm()});
+  document.addEventListener("pointerdown",e=>{if(fc.classList.contains("fc-open")&&!fc.contains(e.target))fcClose()},true);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")fcClose()});
   applyFont();
   if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 }

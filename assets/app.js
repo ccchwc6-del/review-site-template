@@ -1,3 +1,13 @@
+// v0.6 夜览模式（与原站同步）：全站深底高对比，浅色不变
+(function(){var KEY="review_site_theme";function apply(v){document.documentElement.setAttribute("data-theme",v);
+ var b=document.getElementById("ultThemeBtn");if(b){b.textContent=v==="dark"?"☀️":"🌙";b.setAttribute("aria-label",v==="dark"?"切换浅色":"切换深色");}}
+ var saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+ apply(saved||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+ document.addEventListener("DOMContentLoaded",function(){var b=document.createElement("button");
+  b.id="ultThemeBtn";b.className="ult-theme-btn";b.type="button";
+  b.addEventListener("click",function(){var v=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+   try{localStorage.setItem(KEY,v)}catch(e){} apply(v);});
+  document.body.appendChild(b);apply(document.documentElement.getAttribute("data-theme"));});})();
 // 通用复习站模板引擎：只读 data/ 数据渲染，不含任何科目内容
 const C = window.SITE_CONFIG, QS = window.QUESTIONS || [], KN = window.KNOWLEDGE || {chapters:[]};
 const KEY = C.storageKey;

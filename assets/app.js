@@ -8,7 +8,7 @@
   b.addEventListener("click",function(){var v=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
    try{localStorage.setItem(KEY,v)}catch(e){} apply(v);});
   document.body.appendChild(b);apply(document.documentElement.getAttribute("data-theme"));});})();
-// 通用复习站模板引擎：只读 data/ 数据渲染，不含任何科目内容
+// 复习站模板引擎：只读 data/ 数据渲染，不含任何科目内容
 const C = window.SITE_CONFIG, QS = window.QUESTIONS || [], KN = window.KNOWLEDGE || {chapters:[]};
 const KEY = C.storageKey;
 const store = {
@@ -29,7 +29,7 @@ const esc = s => String(s??"").replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">
 function shell(title){
   document.title = C.subject + " · " + title;
   document.body.insertAdjacentHTML("afterbegin",
-   `<header class="topbar"><div class="topbar-in"><span class="brand">${esc(C.subject)} · 复习站</span>
+   `<header class="topbar"><div class="topbar-in"><span class="brand">${esc(C.subject)} · 复习站模板</span>
     <a href="index.html">首页</a><a href="exam.html">刷题</a><a href="review.html">今日复习</a>
     <a href="mock.html">模拟考</a><a href="mistakes.html">错题本</a><a href="heatmap.html">热力图</a><a href="stats.html">看板</a></div></header>`);
   document.body.insertAdjacentHTML("beforeend",`<div class="fontctl" aria-label="字号调节"><button class="fc-toggle" aria-label="展开字号调整" aria-expanded="false">A<small>+</small></button><button class="fc-ctl fc-minus" aria-label="减小字号">A-</button><button class="fc-ctl fc-reset" aria-label="恢复默认字号">100%</button><button class="fc-ctl fc-plus" aria-label="增大字号">A+</button></div>`);
@@ -147,5 +147,50 @@ const shuffle=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])
   /* bfcache restore: clear leaving state */
   window.addEventListener("pageshow",function(e){
     if(e.persisted) document.body.classList.remove("page-leaving");
+  });
+})();
+
+// v0.7 更新提示（与原站同步）：×立即移除且同版本不再弹；无 version.json 时静默
+(function(){
+  var SITE_VERSION="0.7",KEY_ACK="ux_ack_ver",dismissed=false,pendingVer=null;
+  function cmpVer(a,b){var x=String(a).split("."),y=String(b).split(".");
+    for(var i=0;i<Math.max(x.length,y.length);i++){var n=(parseInt(x[i],10)||0)-(parseInt(y[i],10)||0);if(n)return n;}return 0;}
+  function ack(v){if(!v)return;try{var c=localStorage.getItem(KEY_ACK);
+    if(!c||cmpVer(v,c)>0)localStorage.setItem(KEY_ACK,v);}catch(e){}}
+  document.addEventListener("DOMContentLoaded",function(){
+    document.querySelectorAll(".ux-toast").forEach(function(el){el.remove();});
+    var box=document.createElement("div");box.className="ux-toast";box.style.display="none";
+    box.innerHTML='<span>站点有新版本</span><button type="button" class="ux-go">立即刷新</button>'+
+      '<button type="button" class="ux-x" aria-label="关闭提示">×</button>';
+    document.body.appendChild(box);
+    function hide(){dismissed=true;box.remove();}
+    function dismiss(){ack(pendingVer||SITE_VERSION);
+      try{sessionStorage.setItem("ux_dismissed_ver",pendingVer||SITE_VERSION);}catch(e){} hide();}
+    box.querySelector(".ux-x").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();dismiss();});
+    box.querySelector(".ux-go").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();
+      var target=pendingVer||SITE_VERSION;ack(target);hide();
+      var u=new URL(location.href);u.searchParams.set("v",target);
+      var done=false,finish=function(){if(!done){done=true;location.replace(u.toString());}};
+      setTimeout(finish,900);
+      try{var jobs=[];
+        if(window.caches)jobs.push(caches.keys().then(function(ks){
+          return Promise.all(ks.map(function(k){return caches.delete(k);}));}));
+        Promise.all(jobs).then(finish).catch(finish);}catch(err){finish();}});
+    function check(allow){
+      if(dismissed||!/^https?:$/.test(location.protocol))return;
+      fetch("./version.json?t="+Date.now(),{cache:"no-store"})
+        .then(function(r){return r.ok?r.json():null;})
+        .then(function(d){if(!d||!d.v||dismissed)return;
+          if(cmpVer(d.v,SITE_VERSION)<=0){ack(SITE_VERSION);hide();return;}
+          if(!allow)return;
+          var a=null;try{a=localStorage.getItem(KEY_ACK);}catch(e){}
+          if(a&&cmpVer(a,d.v)>=0)return;
+          pendingVer=d.v;ack(d.v);box.style.display="flex";})
+        .catch(function(){});}
+    check(false);
+    var last=Date.now();
+    document.addEventListener("visibilitychange",function(){
+      if(document.visibilityState!=="visible"||dismissed)return;
+      if(Date.now()-last<180000)return;last=Date.now();check(true);});
   });
 })();

@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#F5F0E8"><link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png">
 <link rel="stylesheet" href="assets/style.css"><title>复习站模板</title></head><body>
@@ -7,7 +7,7 @@
 <script src="data/config.js"></script><script src="data/knowledge.js"></script>
 <script src="data/questions.js"></script><script src="assets/app.js"></script>
 <script>shell("首页");const s=store.get();
-app.innerHTML=`<h1>${esc(C.subject)} · 离线复习站</h1><p class="sub">${esc(C.subtitle)}</p>
+app.innerHTML=`<h1>${esc(C.subject)} · 复习站模板</h1><p class="sub">${esc(C.subtitle)}</p>
 <div class="grid">
 <a class="card" href="exam.html"><div class="stat">${QS.length}</div>题库刷题</a>
 <a class="card" href="review.html"><div class="stat">${C.dailyCount}</div>今日复习卷</a>
